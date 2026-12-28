@@ -102,6 +102,9 @@
 
       <!-- Mode & Controls -->
       <div class="flex flex-wrap items-center gap-2">
+        <span id="adminBadge" class="hidden px-3 py-2 rounded-xl bg-amber-400 border-2 border-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#D97706]">
+          👑 Admin Ruang
+        </span>
         <button
           id="shareRoomBtn"
           type="button"
@@ -153,7 +156,10 @@
             <div id="p1Score" class="text-2xl sm:text-3xl font-extrabold text-sky-600 font-display">0</div>
           </div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-xs font-extrabold">
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+          <span id="p1OnlineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span> Belum terhubung
+          </span>
           <span id="p1StreakBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">🔥 Runtutan: 0</span>
           <span id="p1AnsweredBadge" class="text-slate-600">Terjawab: 0/50</span>
         </div>
@@ -179,7 +185,10 @@
             <div id="p2Score" class="text-2xl sm:text-3xl font-extrabold text-rose-600 font-display">0</div>
           </div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-xs font-extrabold">
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+          <span id="p2OnlineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span> Belum terhubung
+          </span>
           <span id="p2StreakBadge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🔥 Runtutan: 0</span>
           <span id="p2AnsweredBadge" class="text-slate-600">Terjawab: 0/50</span>
         </div>
@@ -268,9 +277,12 @@
       <div class="space-y-2">
         <label class="block text-xs font-extrabold text-slate-700">Peranmu di Ruang Ini</label>
         <div class="grid grid-cols-3 gap-2 text-xs font-extrabold">
-          <button type="button" id="role-both" onclick="setRole('both')" class="py-2 rounded-xl border-2 border-slate-800 bg-slate-800 text-white ring-4 ring-amber-300">2 Layar</button>
+          <button type="button" id="role-both" onclick="setRole('both')" class="py-2 rounded-xl border-2 border-slate-800 bg-slate-800 text-white ring-4 ring-amber-300">👑 Admin / 2 Layar</button>
           <button type="button" id="role-p1" onclick="setRole('p1')" class="py-2 rounded-xl border-2 border-blue-300 bg-blue-50 text-blue-900">🦊 Siswa 1</button>
           <button type="button" id="role-p2" onclick="setRole('p2')" class="py-2 rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-900">🐼 Siswa 2</button>
+        </div>
+        <div id="roomHostInfo" class="text-[11px] font-bold text-slate-500">
+          Admin Ruang: <span id="roomHostName" class="text-slate-800">-</span>
         </div>
       </div>
 
@@ -283,6 +295,24 @@
           </button>
         </div>
       </div>
+
+      <details class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 text-xs">
+        <summary class="font-extrabold text-slate-700 cursor-pointer">
+          ⚙️ Pengaturan GitHub Pages (Wajib diisi sekali untuk sinkron 2 HP)
+        </summary>
+        <div class="mt-2.5 space-y-2">
+          <p class="text-slate-600 font-semibold">
+            Tempel JSON konfigurasi proyek awanmu (aktifkan Anonymous Auth &amp; Firestore Rules publik untuk ruang).
+          </p>
+          <textarea id="cloudConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full p-2.5 rounded-lg border-2 border-slate-300 font-mono text-[11px] bg-white"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="cloudStatusText" class="font-extrabold text-amber-700">Status: Belum terhubung</span>
+            <button type="button" onclick="saveCloudConfigFromInput()" class="toy-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white font-extrabold">
+              Simpan Konfigurasi
+            </button>
+          </div>
+        </div>
+      </details>
 
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="disconnectRoom()" class="toy-btn flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-sm">
@@ -327,6 +357,7 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const CLOUD_CFG_KEY = 'duel_perkalian_cloud_cfg_v1';
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -334,11 +365,108 @@
     let activeRoomCode = null;
     let myRole = 'both';
     let isApplyingRemote = false;
+    let presenceTimer = null;
+    let lastPresenceData = { p1: 0, p2: 0, adminUid: null };
+    const ONLINE_WINDOW_MS = 25000;
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'duel_rooms', code);
+    }
+
+    function setCloudStatus(text, isOk = false) {
+      const el = document.getElementById('cloudStatusText');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOk ? 'font-extrabold text-emerald-700' : 'font-extrabold text-amber-700';
+    }
+
+    function readCloudConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    window.saveCloudConfigFromInput = function () {
+      const ta = document.getElementById('cloudConfigInput');
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value.trim());
+        if (!parsed || !parsed.projectId) {
+          setCloudStatus('Status: JSON harus memiliki projectId', false);
+          return;
+        }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(parsed));
+        setCloudStatus('Status: Konfigurasi tersimpan, menghubungkan...', true);
+        initCloudSync();
+      } catch (e) {
+        setCloudStatus('Status: Format JSON tidak valid', false);
+        window.showToast('Format JSON konfigurasi tidak valid.');
+      }
+    };
+
+    function formatBadge(badgeEl, isOnline, wasSeen, labelPrefix) {
+      if (!badgeEl) return;
+      if (!activeRoomCode) {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> ${labelPrefix} (Lokal)`;
+        return;
+      }
+      if (isOnline) {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Terhubung`;
+        return;
+      }
+      if (wasSeen) {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Terputus`;
+        return;
+      }
+      badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+      badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Belum masuk`;
+    }
+
+    function renderPresenceBadges() {
+      const now = Date.now();
+      const p1Online = Boolean(activeRoomCode && lastPresenceData.p1 && (now - lastPresenceData.p1) <= ONLINE_WINDOW_MS);
+      const p2Online = Boolean(activeRoomCode && lastPresenceData.p2 && (now - lastPresenceData.p2) <= ONLINE_WINDOW_MS);
+
+      formatBadge(document.getElementById('p1OnlineBadge'), p1Online, Boolean(lastPresenceData.p1), 'Belum terhubung');
+      formatBadge(document.getElementById('p2OnlineBadge'), p2Online, Boolean(lastPresenceData.p2), 'Belum terhubung');
+
+      const isAdmin = myRole === 'both' || (currentUser && lastPresenceData.adminUid && currentUser.uid === lastPresenceData.adminUid);
+      const adminBadge = document.getElementById('adminBadge');
+      if (adminBadge) {
+        adminBadge.classList.toggle('hidden', !activeRoomCode || !isAdmin);
+      }
+      const hostNameEl = document.getElementById('roomHostName');
+      if (hostNameEl) {
+        if (!activeRoomCode) hostNameEl.textContent = 'Mode Lokal';
+        else if (isAdmin) hostNameEl.textContent = 'Kamu (Admin Ruang)';
+        else if (lastPresenceData.adminUid) hostNameEl.textContent = 'Guru / Pembuat Ruang';
+        else hostNameEl.textContent = 'Menunggu Admin';
+      }
+    }
 
     async function initCloudSync() {
+      const firebaseConfig = readCloudConfig();
+      const ta = document.getElementById('cloudConfigInput');
+      if (ta && firebaseConfig && typeof __firebase_config === 'undefined') {
+        ta.value = JSON.stringify(firebaseConfig);
+      }
+      if (!firebaseConfig || !firebaseConfig.projectId) {
+        setCloudStatus('Status: Mode Lokal (belum ada konfigurasi GitHub)', false);
+        return;
+      }
       try {
-        if (typeof __firebase_config === 'undefined') return;
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -349,24 +477,49 @@
           await signInAnonymously(auth);
         }
         currentUser = auth.currentUser;
+        setCloudStatus('Status: Siap sinkron online', true);
 
         const urlParams = new URLSearchParams(window.location.search);
-        const roomParam = (urlParams.get('room') || '').trim().toUpperCase();
-        if (roomParam && currentUser) {
+        const roomParam = urlParams.get('room');
+        if (roomParam) {
           connectToRoom(roomParam);
         }
       } catch (e) {
-        // Fallback to local-only mode if cloud config is unavailable
+        const errCode = e?.code || e?.message || 'error';
+        setCloudStatus(`Status: Gagal auth (${errCode})`, false);
+        window.showToast(`Gagal masuk awan: ${errCode}`);
       }
     }
 
-    function roomDocRef(code) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'duel_rooms', code);
+    async function sendPresenceHeartbeat(claimAdminIfMissing = false) {
+      if (!activeRoomCode || !db || !currentUser) return;
+      const now = Date.now();
+      const payload = {
+        presence: {
+          ...(myRole === 'p1' || myRole === 'both' ? { p1: now } : {}),
+          ...(myRole === 'p2' || myRole === 'both' ? { p2: now } : {}),
+          ...(myRole === 'both' && (claimAdminIfMissing || !lastPresenceData.adminUid) ? { adminUid: currentUser.uid } : {})
+        },
+        updatedAt: now
+      };
+      try {
+        await setDoc(roomDocRef(activeRoomCode), payload, { merge: true });
+      } catch (e) {}
+    }
+
+    function startPresenceLoop() {
+      if (presenceTimer) clearInterval(presenceTimer);
+      sendPresenceHeartbeat(true);
+      presenceTimer = setInterval(() => {
+        sendPresenceHeartbeat(false);
+        renderPresenceBadges();
+      }, 10000);
     }
 
     window.pushRoomState = async function () {
       if (!activeRoomCode || !db || !currentUser || isApplyingRemote) return;
       try {
+        const now = Date.now();
         await setDoc(roomDocRef(activeRoomCode), {
           p1Name: window.state.p1Name,
           p2Name: window.state.p2Name,
@@ -377,7 +530,12 @@
           answers: window.state.answers,
           currentIndex: window.currentIndex,
           duelMode: window.duelMode,
-          updatedAt: Date.now()
+          presence: {
+            ...(myRole === 'p1' || myRole === 'both' ? { p1: now } : {}),
+            ...(myRole === 'p2' || myRole === 'both' ? { p2: now } : {}),
+            ...(myRole === 'both' && !lastPresenceData.adminUid ? { adminUid: currentUser.uid } : {})
+          },
+          updatedAt: now
         }, { merge: true });
       } catch (e) {
         window.showToast('Sinkronisasi tertunda, tersimpan lokal.');
@@ -393,7 +551,7 @@
       if (!db || !currentUser) {
         activeRoomCode = clean;
         updateRoomUI();
-        window.showToast('Kode ruang disiapkan (mode lokal aktif).');
+        window.showToast('Belum terhubung online. Buka ⚙️ Pengaturan GitHub Pages dulu.');
         return;
       }
 
@@ -431,8 +589,14 @@
 
             document.getElementById('p1NameInput').value = window.state.p1Name;
             document.getElementById('p2NameInput').value = window.state.p2Name;
+            lastPresenceData = {
+              p1: Number(d.presence?.p1) || 0,
+              p2: Number(d.presence?.p2) || 0,
+              adminUid: d.presence?.adminUid || null
+            };
             window.saveToStorage(true);
             window.renderAll();
+            renderPresenceBadges();
             applyRoleLock();
             isApplyingRemote = false;
           } else {
@@ -443,7 +607,9 @@
           window.showToast('Gagal mendengar pembaruan ruang.');
         }
       );
+      startPresenceLoop();
       window.showToast(`Terhubung ke ruang ${clean}!`);
+      setCloudStatus(`Status: Terhubung ke ruang ${clean}`, true);
     }
 
     function disconnectRoom() {
@@ -451,14 +617,20 @@
         roomUnsubscribe();
         roomUnsubscribe = null;
       }
+      if (presenceTimer) {
+        clearInterval(presenceTimer);
+        presenceTimer = null;
+      }
       activeRoomCode = null;
       myRole = 'both';
+      lastPresenceData = { p1: 0, p2: 0, adminUid: null };
       try {
         const url = new URL(window.location.href);
         url.searchParams.delete('room');
         window.history.replaceState({}, '', url.toString());
       } catch (e) {}
       updateRoomUI();
+      renderPresenceBadges();
       applyRoleLock();
       closeRoomModal();
       window.showToast('Kembali ke mode lokal.');
@@ -519,6 +691,8 @@
         el.classList.toggle('ring-4', r === role);
         el.classList.toggle('ring-amber-300', r === role);
       });
+      sendPresenceHeartbeat(role === 'both');
+      renderPresenceBadges();
       applyRoleLock();
     };
     window.copyRoomLink = function () {
@@ -537,6 +711,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       initCloudSync();
       updateRoomUI();
+      renderPresenceBadges();
     });
   </script>
 
