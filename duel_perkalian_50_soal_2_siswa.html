@@ -284,6 +284,24 @@
         </div>
       </div>
 
+      <details class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 text-xs">
+        <summary class="font-extrabold text-slate-700 cursor-pointer">
+          ⚙️ Pengaturan GitHub Pages (Wajib diisi sekali untuk sinkron 2 HP)
+        </summary>
+        <div class="mt-2.5 space-y-2">
+          <p class="text-slate-600 font-semibold">
+            Tempel JSON konfigurasi proyek awanmu (aktifkan Anonymous Auth &amp; Firestore Rules publik untuk ruang).
+          </p>
+          <textarea id="cloudConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full p-2.5 rounded-lg border-2 border-slate-300 font-mono text-[11px] bg-white"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="cloudStatusText" class="font-extrabold text-amber-700">Status: Belum terhubung</span>
+            <button type="button" onclick="saveCloudConfigFromInput()" class="toy-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white font-extrabold">
+              Simpan Konfigurasi
+            </button>
+          </div>
+        </div>
+      </details>
+
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="disconnectRoom()" class="toy-btn flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-sm">
           Mode Lokal
@@ -327,6 +345,7 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const CLOUD_CFG_KEY = 'duel_perkalian_cloud_cfg_v1';
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -335,10 +354,39 @@
     let myRole = 'both';
     let isApplyingRemote = false;
 
-    async function initCloudSync() {
+    function setCloudStatus(text, isOk = false) {
+      const el = document.getElementById('cloudStatusText');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOk ? 'font-extrabold text-emerald-700' : 'font-extrabold text-amber-700';
+    }
+
+    function readCloudConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
       try {
-        if (typeof __firebase_config === 'undefined') return;
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function initCloudSync() {
+      const firebaseConfig = readCloudConfig();
+      const ta = document.getElementById('cloudConfigInput');
+      if (ta && firebaseConfig && typeof __firebase_config === 'undefined') {
+        ta.value = JSON.stringify(firebaseConfig);
+      }
+      if (!firebaseConfig || !firebaseConfig.projectId) {
+        setCloudStatus('Status: Mode Lokal (belum ada konfigurasi GitHub)', false);
+        return;
+      }
+      try {
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -349,6 +397,7 @@
           await signInAnonymously(auth);
         }
         currentUser = auth.currentUser;
+        setCloudStatus('Status: Siap sinkron online', true);
 
         const urlParams = new URLSearchParams(window.location.search);
         const roomParam = (urlParams.get('room') || '').trim().toUpperCase();
@@ -356,9 +405,37 @@
           connectToRoom(roomParam);
         }
       } catch (e) {
-        // Fallback to local-only mode if cloud config is unavailable
+        setCloudStatus('Status: Gagal konek (cek Auth/Rules)', false);
       }
     }
+
+    window.saveCloudConfigFromInput = async function () {
+      const ta = document.getElementById('cloudConfigInput');
+      if (!ta) return;
+      const raw = ta.value.trim();
+      if (!raw) {
+        localStorage.removeItem(CLOUD_CFG_KEY);
+        setCloudStatus('Status: Konfigurasi dihapus', false);
+        window.showToast('Konfigurasi awan dihapus.');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          window.showToast('JSON harus punya apiKey dan projectId.');
+          return;
+        }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(parsed));
+        await initCloudSync();
+        const code = (document.getElementById('roomInput').value || '').trim().toUpperCase();
+        if (code && db && currentUser) {
+          connectToRoom(code);
+        }
+        window.showToast('Konfigurasi tersimpan! Coba hubungkan ruang.');
+      } catch (e) {
+        window.showToast('Format JSON tidak valid.');
+      }
+    };
 
     function roomDocRef(code) {
       return doc(db, 'artifacts', appId, 'public', 'data', 'duel_rooms', code);
@@ -393,7 +470,7 @@
       if (!db || !currentUser) {
         activeRoomCode = clean;
         updateRoomUI();
-        window.showToast('Kode ruang disiapkan (mode lokal aktif).');
+        window.showToast('Belum terhubung online. Buka ⚙️ Pengaturan GitHub Pages dulu.');
         return;
       }
 
@@ -444,6 +521,7 @@
         }
       );
       window.showToast(`Terhubung ke ruang ${clean}!`);
+      setCloudStatus(`Status: Terhubung ke ruang ${clean}`, true);
     }
 
     function disconnectRoom() {
