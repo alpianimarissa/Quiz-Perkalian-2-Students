@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Perkalian Kelas 2 SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito for child-friendly readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FFF9EE;
+      --ink-navy: #1E293B;
+      --sun-yellow: #FBBF24;
+      --sky-blue: #38BDF8;
+      --mint-green: #34D399;
+      --coral-pink: #FB7185;
+      --grape-purple: #A78BFA;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-navy);
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(251, 191, 36, 0.14) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 30%),
+        radial-gradient(circle at 82% 85%, rgba(52, 211, 153, 0.14) 0%, transparent 32%);
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile playful card & button shadows */
+    .toy-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 0 #CBD5E1;
+    }
+
+    .toy-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .toy-btn:active {
+      transform: translateY(4px);
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, #2563EB, #0EA5E9);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #1D4ED8;
+      transform: translateY(-2px);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar for horizontal nav on small phones */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400 border-2 border-amber-500 flex items-center justify-center text-2xl shadow-[0_4px_0_#D97706] animate-float">
+          🦊
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-800 leading-tight">
+            Petualangan Perkalian
+          </h1>
+          <p class="text-xs sm:text-sm font-semibold text-amber-700">
+            Kelas 2 SD • Penjumlahan Berulang, Tabel 2–10 &amp; Cerita
+          </p>
+        </div>
+      </div>
+
+      <!-- Star & Progress Counter -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl font-extrabold text-amber-800 text-sm sm:text-base">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+          <span class="text-xs font-bold text-amber-600">/ 14</span>
+        </div>
+        <button
+          id="soundToggleBtn"
+          type="button"
+          onclick="toggleSound()"
+          class="toy-btn bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 font-bold px-3 py-1.5 rounded-2xl text-sm shadow-[0_3px_0_#7DD3FC]"
+          aria-label="Toggle suara"
+        >
+          🔊 Suara ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Bar -->
+    <nav class="max-w-6xl mx-auto px-3 pb-3 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Urutan Materi">
+      <button onclick="goToSection(0)" class="nav-pill active shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        1. 🎯 Tujuan
+      </button>
+      <button onclick="goToSection(1)" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        2. 🔥 Warm-Up (8 Soal)
+      </button>
+      <button onclick="goToSection(2)" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        3. 🌍 Di Sekitar Kita
+      </button>
+      <button onclick="goToSection(3)" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        4. 📚 Materi Lengkap
+      </button>
+      <button onclick="goToSection(4)" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        5. 💡 Contoh Soal
+      </button>
+      <button onclick="goToSection(5)" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-200 transition">
+        6. ✏️ Latihan Terbimbing
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast Message Box (replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-amber-400 font-bold text-center text-sm sm:text-base animate-pop">
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-8">
+
+    <!-- ==================== BAGIAN 1: TUJUAN ==================== -->
+    <section id="sec-0" class="section-panel space-y-6 animate-pop">
+      <div class="toy-card p-6 sm:p-8 bg-gradient-to-br from-amber-50 via-white to-sky-50 border-amber-300">
+        <div class="grid md:grid-cols-3 gap-6 items-center">
+          <div class="md:col-span-2 space-y-4">
+            <span class="inline-flex items-center gap-2 bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full">
+              ✨ Selamat Datang, Penjelajah Angka!
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-slate-800">
+              Tujuan Belajar Hari Ini
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg font-semibold leading-relaxed">
+              Halo teman-teman kelas 2! Hari ini kita akan belajar perkalian dengan cara yang seru, penuh gambar, dan mudah diingat. Siapkan semangatmu untuk mengumpulkan <span class="text-amber-600 font-extrabold">14 Bintang Pintar</span>!
+            </p>
+          </div>
+          <!-- Inline SVG Mascot Illustration -->
+          <div class="flex justify-center">
+            <svg viewBox="0 0 220 180" class="w-48 sm:w-56 h-auto drop-shadow-md" role="img" aria-label="Ilustrasi rubah kecil memegang papan angka perkalian">
+              <ellipse cx="110" cy="165" rx="68" ry="10" fill="#E2E8F0" />
+              <!-- Ears -->
+              <polygon points="62,72 52,22 95,54" fill="#F97316" stroke="#9A3412" stroke-width="4" stroke-linejoin="round" />
+              <polygon points="158,72 168,22 125,54" fill="#F97316" stroke="#9A3412" stroke-width="4" stroke-linejoin="round" />
+              <!-- Head -->
+              <circle cx="110" cy="86" r="46" fill="#FB923C" stroke="#9A3412" stroke-width="4" />
+              <!-- Cheeks -->
+              <path d="M64,95 Q88,128 110,126 Q132,128 156,95 Q138,132 110,132 Q82,132 64,95 Z" fill="#FFF7ED" />
+              <!-- Eyes -->
+              <circle cx="92" cy="80" r="7" fill="#1E293B" />
+              <circle cx="90" cy="77" r="2.5" fill="#FFFFFF" />
+              <circle cx="128" cy="80" r="7" fill="#1E293B" />
+              <circle cx="126" cy="77" r="2.5" fill="#FFFFFF" />
+              <!-- Nose -->
+              <ellipse cx="110" cy="96" rx="8" ry="5.5" fill="#1E293B" />
+              <!-- Smile -->
+              <path d="M99,106 Q110,116 121,106" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Signboard -->
+              <rect x="44" y="122" width="132" height="38" rx="12" fill="#FEF08A" stroke="#CA8A04" stroke-width="3.5" />
+              <text x="110" y="148" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="22" font-weight="700" fill="#854D0E">3 × 4 = 12</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Goal Cards -->
+      <div class="grid sm:grid-cols-3 gap-5">
+        <div class="toy-card p-5 border-sky-300">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl font-bold mb-3">🔁</div>
+          <h3 class="text-lg font-bold text-slate-800 mb-1">1. Penjumlahan Berulang</h3>
+          <p class="text-sm font-semibold text-slate-600 leading-relaxed">
+            Mengubah kelompok benda yang sama banyak menjadi bentuk perkalian (contoh: 4 + 4 + 4 = 3 × 4).
+          </p>
+        </div>
+        <div class="toy-card p-5 border-emerald-300">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-3">🧮</div>
+          <h3 class="text-lg font-bold text-slate-800 mb-1">2. Perkalian 2, 5, 9, 10, 3, 4</h3>
+          <p class="text-sm font-semibold text-slate-600 leading-relaxed">
+            Mengenal pola dan trik cepat menghitung tabel perkalian 2, 5, 9, 10, 3, dan 4.
+          </p>
+        </div>
+        <div class="toy-card p-5 border-rose-300">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold mb-3">📖</div>
+          <h3 class="text-lg font-bold text-slate-800 mb-1">3. Soal Cerita</h3>
+          <p class="text-sm font-semibold text-slate-600 leading-relaxed">
+            Menemukan kalimat perkalian dari cerita sehari-hari lalu menghitung hasilnya dengan tepat.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="goToSection(1)" class="toy-btn bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3.5 rounded-2xl border-2 border-amber-500 shadow-[0_5px_0_#D97706] text-base">
+          Mulai Warm-Up (8 Soal) →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 2: WARM-UP 8 SOAL ==================== -->
+    <section id="sec-1" class="section-panel hidden space-y-6 animate-pop">
+      <div class="toy-card p-6 border-orange-300 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider bg-orange-100 text-orange-700 px-3 py-1 rounded-full">Pemanasan Otak</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Warm-Up: 8 Soal Cepat</h2>
+          <p class="text-slate-600 font-semibold text-sm sm:text-base">
+            Pilih jawaban yang paling tepat! Setiap jawaban benar memberi <span class="text-amber-600 font-extrabold">+1 ⭐</span>.
+          </p>
+        </div>
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl px-4 py-3 text-center">
+          <div class="text-xs font-bold text-orange-700">Skor Warm-Up</div>
+          <div id="warmupScoreText" class="text-2xl font-extrabold text-orange-600">0 / 8</div>
+        </div>
+      </div>
+
+      <div id="warmupContainer" class="grid sm:grid-cols-2 gap-4"></div>
+
+      <div class="flex flex-wrap justify-between gap-3">
+        <button onclick="goToSection(0)" class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1]">
+          ← Kembali ke Tujuan
+        </button>
+        <button onclick="goToSection(2)" class="toy-btn bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-sky-600 shadow-[0_5px_0_#0369A1]">
+          Lanjut ke Penerapan di Sekitar →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 3: PENERAPAN DI SEKITAR ==================== -->
+    <section id="sec-2" class="section-panel hidden space-y-6 animate-pop">
+      <div class="toy-card p-6 border-emerald-300">
+        <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Dunia Nyata</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Perkalian Ada di Sekitar Kita!</h2>
+        <p class="text-slate-600 font-semibold mt-1">
+          Klik kartu di bawah ini untuk melihat bagaimana perkalian dipakai di rumah, sekolah, dan toko.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1 -->
+        <button type="button" onclick="revealRealLife(this, '2 × 4 = 8 kaki', 'Sepasang sepatu ada 2, atau 4 anak masing-masing punya 2 sepatu: 4 × 2 = 8.')" class="toy-card p-5 text-left border-sky-200 hover:border-sky-400 transition">
+          <div class="text-4xl mb-3">👟</div>
+          <h3 class="font-bold text-lg text-slate-800">Sepatu &amp; Kaki</h3>
+          <p class="text-sm text-slate-500 font-semibold mt-1">Klik untuk cek rumus</p>
+          <div class="real-detail hidden mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-sky-900"></div>
+        </button>
+        <!-- Card 2 -->
+        <button type="button" onclick="revealRealLife(this, '5 × 4 = 20 jari', 'Satu tangan punya 5 jari. Jika ada 4 tangan, jumlahnya 5 + 5 + 5 + 5 = 20 jari.')" class="toy-card p-5 text-left border-amber-200 hover:border-amber-400 transition">
+          <div class="text-4xl mb-3">🖐️</div>
+          <h3 class="font-bold text-lg text-slate-800">Jari Tangan</h3>
+          <p class="text-sm text-slate-500 font-semibold mt-1">Klik untuk cek rumus</p>
+          <div class="real-detail hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900"></div>
+        </button>
+        <!-- Card 3 -->
+        <button type="button" onclick="revealRealLife(this, '3 × 6 = 18 telur', '3 karton telur masing-masing berisi 6 butir: 6 + 6 + 6 = 18.')" class="toy-card p-5 text-left border-emerald-200 hover:border-emerald-400 transition">
+          <div class="text-4xl mb-3">🥚</div>
+          <h3 class="font-bold text-lg text-slate-800">Karton Telur</h3>
+          <p class="text-sm text-slate-500 font-semibold mt-1">Klik untuk cek rumus</p>
+          <div class="real-detail hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900"></div>
+        </button>
+        <!-- Card 4 -->
+        <button type="button" onclick="revealRealLife(this, '10 × 3 = 30 koin', '3 kantong masing-masing berisi 10 koin: 10 + 10 + 10 = 30.')" class="toy-card p-5 text-left border-purple-200 hover:border-purple-400 transition">
+          <div class="text-4xl mb-3">🪙</div>
+          <h3 class="font-bold text-lg text-slate-800">Celengan Koin</h3>
+          <p class="text-sm text-slate-500 font-semibold mt-1">Klik untuk cek rumus</p>
+          <div class="real-detail hidden mt-3 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm font-bold text-purple-900"></div>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-3">
+        <button onclick="goToSection(1)" class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1]">
+          ← Kembali ke Warm-Up
+        </button>
+        <button onclick="goToSection(3)" class="toy-btn bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-emerald-600 shadow-[0_5px_0_#047857]">
+          Lanjut ke Materi Lengkap →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 4: MATERI LENGKAP ==================== -->
+    <section id="sec-3" class="section-panel hidden space-y-6 animate-pop">
+      <!-- 4A: Penjumlahan Berulang -->
+      <div class="toy-card p-6 border-sky-300 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-sky-100 text-sky-700 px-3 py-1 rounded-full">Konsep Utama</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+              1. Penjumlahan Berulang sebagai Perkalian
+            </h2>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 px-4 py-2 rounded-2xl text-sm font-extrabold text-sky-800">
+            Jumlah Kelompok × Isi Tiap Kelompok
+          </div>
+        </div>
+
+        <p class="text-slate-600 font-semibold leading-relaxed">
+          Perkalian adalah cara cepat untuk menghitung <strong>penjumlahan berulang dengan angka yang sama</strong>.
+          Coba geser pengatur kelompok &amp; isi di bawah ini untuk melihat gambarnya!
+        </p>
+
+        <!-- Interactive Group Visualizer -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="block bg-white p-3.5 rounded-xl border border-slate-200">
+              <div class="flex justify-between font-bold text-sm text-slate-700 mb-1">
+                <span>Jumlah Kelompok (kotak)</span>
+                <span id="groupVal" class="text-sky-600 font-extrabold">3</span>
+              </div>
+              <input id="groupSlider" type="range" min="1" max="6" value="3" oninput="updateVisualizer()" class="w-full accent-sky-500" />
+            </label>
+            <label class="block bg-white p-3.5 rounded-xl border border-slate-200">
+              <div class="flex justify-between font-bold text-sm text-slate-700 mb-1">
+                <span>Isi Tiap Kelompok (apel)</span>
+                <span id="itemVal" class="text-rose-600 font-extrabold">4</span>
+              </div>
+              <input id="itemSlider" type="range" min="1" max="6" value="4" oninput="updateVisualizer()" class="w-full accent-rose-500" />
+            </label>
+          </div>
+
+          <div id="visualizerBoxes" class="flex flex-wrap gap-3 justify-center py-2"></div>
+
+          <div class="text-center bg-white border-2 border-amber-200 rounded-2xl p-4">
+            <div id="repeatedAddText" class="text-base sm:text-lg font-bold text-slate-700"></div>
+            <div id="multiplyEqText" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1 font-display"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4B: Review Perkalian 2, 5, 9, 10, 3, 4 -->
+      <div class="toy-card p-6 border-purple-300 space-y-5">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider bg-purple-100 text-purple-700 px-3 py-1 rounded-full">Tabel &amp; Trik</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+            2. Review Perkalian 2, 5, 9, 10, 3, dan 4
+          </h2>
+          <p class="text-slate-600 font-semibold mt-1">
+            Klik angka perkalian di bawah untuk melihat tabel lengkap dan trik rahasianya!
+          </p>
+        </div>
+
+        <div id="tableTabs" class="flex flex-wrap gap-2"></div>
+        <div id="tableDetailBox" class="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-5 space-y-4"></div>
+      </div>
+
+      <!-- 4C: Strategi Soal Cerita -->
+      <div class="toy-card p-6 border-rose-300 space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-700 px-3 py-1 rounded-full">Membaca Cerita</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">3. Cara Mudah Mengerjakan Soal Cerita</h2>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+            <div class="font-extrabold text-rose-700 text-lg">Langkah 1: Cari Kelompok</div>
+            <p class="text-sm font-semibold text-slate-700 mt-1">Berapa banyak wadah, anak, baris, atau kotak?</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+            <div class="font-extrabold text-amber-700 text-lg">Langkah 2: Cari Isi</div>
+            <p class="text-sm font-semibold text-slate-700 mt-1">Berapa banyak benda di <strong>setiap</strong> kelompok?</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+            <div class="font-extrabold text-emerald-700 text-lg">Langkah 3: Kalikan!</div>
+            <p class="text-sm font-semibold text-slate-700 mt-1">Tulis <strong>Kelompok × Isi</strong> lalu hitung hasilnya.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-3">
+        <button onclick="goToSection(2)" class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1]">
+          ← Kembali ke Sekitar Kita
+        </button>
+        <button onclick="goToSection(4)" class="toy-btn bg-purple-500 hover:bg-purple-600 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-purple-600 shadow-[0_5px_0_#6D28D9]">
+          Lanjut ke Contoh Soal →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 5: CONTOH SOAL ==================== -->
+    <section id="sec-4" class="section-panel hidden space-y-6 animate-pop">
+      <div class="toy-card p-6 border-amber-300">
+        <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Belajar Langkah demi Langkah</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Contoh Soal &amp; Pembahasan</h2>
+        <p class="text-slate-600 font-semibold mt-1">
+          Coba tebak dulu di hatimu, lalu tekan <strong>Lihat Pembahasan</strong>.
+        </p>
+      </div>
+
+      <div id="examplesContainer" class="space-y-4"></div>
+
+      <div class="flex flex-wrap justify-between gap-3">
+        <button onclick="goToSection(3)" class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1]">
+          ← Kembali ke Materi
+        </button>
+        <button onclick="goToSection(5)" class="toy-btn bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-rose-600 shadow-[0_5px_0_#BE123C]">
+          Lanjut ke Latihan Terbimbing →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 6: LATIHAN SOAL TERBIMBING ==================== -->
+    <section id="sec-5" class="section-panel hidden space-y-6 animate-pop">
+      <div class="toy-card p-6 border-emerald-300 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Latihan Mandiri Terbimbing</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Latihan Soal Terbimbing (6 Soal)</h2>
+          <p class="text-slate-600 font-semibold text-sm sm:text-base">
+            Ada tombol <strong>Petunjuk</strong> kalau kamu bingung! Setiap soal benar memberi <span class="text-amber-600 font-extrabold">+1 ⭐</span>.
+          </p>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-4 py-3 text-center">
+          <div class="text-xs font-bold text-emerald-700">Skor Latihan</div>
+          <div id="guidedScoreText" class="text-2xl font-extrabold text-emerald-600">0 / 6</div>
+        </div>
+      </div>
+
+      <div id="guidedContainer" class="space-y-4"></div>
+
+      <!-- Completion Banner -->
+      <div id="completionCard" class="hidden toy-card p-7 bg-gradient-to-r from-amber-100 via-yellow-50 to-emerald-100 border-amber-400 text-center space-y-3">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl sm:text-3xl font-bold text-slate-800">Hebat Sekali, Juara Perkalian!</h3>
+        <p id="finalSummaryText" class="text-slate-700 font-bold text-base"></p>
+        <button onclick="resetAllProgress()" class="toy-btn bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3 rounded-2xl border-2 border-amber-500 shadow-[0_4px_0_#D97706]">
+          🔄 Ulangi dari Awal
+        </button>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-3">
+        <button onclick="goToSection(4)" class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1]">
+          ← Kembali ke Contoh Soal
+        </button>
+        <button onclick="goToSection(0)" class="toy-btn bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3 rounded-2xl border-2 border-amber-500 shadow-[0_5px_0_#D97706]">
+          🏠 Kembali ke Tujuan
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t-2 border-slate-200 py-4 text-center text-xs sm:text-sm font-semibold text-slate-500">
+    Petualangan Perkalian Kelas 2 SD • Belajar Interaktif &amp; Menyenangkan
+  </footer>
+
+  <script>
+    // ==================== AUDIO FEEDBACK (Web Audio API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(190, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = soundEnabled ? '🔊 Suara ON' : '🔇 Suara OFF';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // ==================== NAVIGATION ====================
+    function goToSection(index) {
+      document.querySelectorAll('.section-panel').forEach((sec, i) => {
+        sec.classList.toggle('hidden', i !== index);
+      });
+      document.querySelectorAll('.nav-pill').forEach((pill, i) => {
+        pill.classList.toggle('active', i === index);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== SCORE & STARS ====================
+    const warmupSolved = new Set();
+    const guidedSolved = new Set();
+
+    function updateStarCounter() {
+      const total = warmupSolved.size + guidedSolved.size;
+      document.getElementById('starCount').textContent = total;
+      document.getElementById('warmupScoreText').textContent = `${warmupSolved.size} / 8`;
+      document.getElementById('guidedScoreText').textContent = `${guidedSolved.size} / 6`;
+
+      if (guidedSolved.size === 6) {
+        const card = document.getElementById('completionCard');
+        card.classList.remove('hidden');
+        document.getElementById('finalSummaryText').textContent =
+          `Kamu mengumpulkan ${total} dari 14 bintang pintar!`;
+      }
+    }
+
+    // ==================== WARM-UP 8 SOAL ====================
+    const warmupQuestions = [
+      { q: '3 + 3 + 3 + 3 = ...', options: ['3 × 3', '4 × 3', '4 + 3'], answer: '4 × 3', note: 'Ada 4 kelompok angka 3 → 4 × 3.' },
+      { q: '2 × 6 = ...', options: ['10', '12', '14'], answer: '12', note: '6 + 6 = 12.' },
+      { q: '5 × 3 = ...', options: ['15', '20', '8'], answer: '15', note: 'Loncat 5 sebanyak 3 kali: 5, 10, 15.' },
+      { q: '10 × 4 = ...', options: ['14', '30', '40'], answer: '40', note: '4 kelompok sepuluhan = 40.' },
+      { q: '9 × 2 = ...', options: ['16', '18', '27'], answer: '18', note: '9 + 9 = 18.' },
+      { q: '3 × 5 = ...', options: ['12', '15', '18'], answer: '15', note: '5 + 5 + 5 = 15.' },
+      { q: '4 × 4 = ...', options: ['8', '12', '16'], answer: '16', note: '4 + 4 + 4 + 4 = 16.' },
+      { q: '7 + 7 + 7 = ...', options: ['3 × 7', '7 × 7', '3 + 7'], answer: '3 × 7', note: '3 kali angka 7 = 3 × 7.' }
+    ];
+
+    function renderWarmup() {
+      const container = document.getElementById('warmupContainer');
+      container.innerHTML = '';
+
+      warmupQuestions.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'toy-card p-5 border-slate-200 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Soal ${idx + 1}</span>
+            <span id="wu-badge-${idx}" class="text-xs font-bold text-slate-400">Belum dijawab</span>
+          </div>
+          <p class="text-xl font-extrabold text-slate-800 font-display">${item.q}</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${item.options.map(opt => `
+              <button type="button" onclick="checkWarmup(${idx}, '${opt}', this)" class="toy-btn bg-slate-50 hover:bg-sky-100 border-2 border-slate-200 rounded-xl py-2.5 font-extrabold text-slate-700 text-sm sm:text-base">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="wu-fb-${idx}" class="text-xs sm:text-sm font-bold hidden"></p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function checkWarmup(idx, chosen, btnEl) {
+      const item = warmupQuestions[idx];
+      const fb = document.getElementById(`wu-fb-${idx}`);
+      const badge = document.getElementById(`wu-badge-${idx}`);
+      fb.classList.remove('hidden');
+
+      if (chosen === item.answer) {
+        playTone('correct');
+        btnEl.className = 'toy-btn bg-emerald-500 border-2 border-emerald-600 rounded-xl py-2.5 font-extrabold text-white text-sm sm:text-base';
+        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        fb.textContent = `Benar! ${item.note}`;
+        badge.className = 'text-xs font-extrabold text-emerald-600';
+        badge.textContent = '⭐ +1';
+        if (!warmupSolved.has(idx)) {
+          warmupSolved.add(idx);
+          updateStarCounter();
+          showToast('Mantap! Kamu dapat 1 bintang ⭐');
+        }
+      } else {
+        playTone('wrong');
+        btnEl.className = 'toy-btn bg-rose-100 border-2 border-rose-400 rounded-xl py-2.5 font-extrabold text-rose-700 text-sm sm:text-base';
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.textContent = `Coba lagi ya! Petunjuk: ${item.note}`;
+      }
+    }
+
+    // ==================== REAL LIFE REVEAL ====================
+    function revealRealLife(btn, formula, desc) {
+      const box = btn.querySelector('.real-detail');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-base font-extrabold mb-1">${formula}</div><p>${desc}</p>`;
+      playTone('correct');
+    }
+
+    // ==================== VISUALIZER ====================
+    function updateVisualizer() {
+      const groups = Number(document.getElementById('groupSlider').value);
+      const items = Number(document.getElementById('itemSlider').value);
+      document.getElementById('groupVal').textContent = groups;
+      document.getElementById('itemVal').textContent = items;
+
+      const boxes = document.getElementById('visualizerBoxes');
+      boxes.innerHTML = '';
+      for (let g = 0; g < groups; g++) {
+        const box = document.createElement('div');
+        box.className = 'bg-white border-2 border-dashed border-sky-400 rounded-2xl px-3 py-2.5 flex flex-wrap gap-1.5 max-w-[130px] justify-center';
+        box.innerHTML = Array(items).fill('<span class="text-xl">🍎</span>').join('');
+        boxes.appendChild(box);
+      }
+
+      const repeated = Array(groups).fill(items).join(' + ');
+      document.getElementById('repeatedAddText').textContent = `Penjumlahan berulang: ${repeated}`;
+      document.getElementById('multiplyEqText').textContent = `${groups} × ${items} = ${groups * items}`;
+    }
+
+    // ==================== TABLES 2, 5, 9, 10, 3, 4 ====================
+    const tableOrder = [2, 5, 9, 10, 3, 4];
+    const tableTips = {
+      2: 'Selalu menghasilkan bilangan genap (loncat 2: 2, 4, 6, 8, 10...).',
+      5: 'Satuannya selalu 0 atau 5 (loncat 5: 5, 10, 15, 20, 25...).',
+      9: 'Jumlah angka puluh dan satuan hasilnya 9 (misal 9 × 2 = 18 → 1 + 8 = 9).',
+      10: 'Cukup tambahkan angka 0 di belakangnya (misal 10 × 4 = 40).',
+      3: 'Loncat 3: 3, 6, 9, 12, 15, 18, 21, 24, 27, 30.',
+      4: 'Sama seperti mengalikan 2 lalu dikalikan 2 lagi (dobel dua kali).'
+    };
+
+    function renderTables() {
+      const tabs = document.getElementById('tableTabs');
+      tabs.innerHTML = '';
+      tableOrder.forEach((num, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `tab-t-${num}`;
+        btn.textContent = `Tabel ${num}`;
+        btn.onclick = () => selectTable(num);
+        btn.className = `toy-btn px-4 py-2 rounded-xl font-extrabold text-sm border-2 ${
+          i === 0
+            ? 'bg-purple-600 text-white border-purple-700 shadow-[0_3px_0_#5B21B6]'
+            : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-100'
+        }`;
+        tabs.appendChild(btn);
+      });
+      selectTable(2);
+    }
+
+    function selectTable(num) {
+      tableOrder.forEach(n => {
+        const btn = document.getElementById(`tab-t-${n}`);
+        if (!btn) return;
+        const active = n === num;
+        btn.className = `toy-btn px-4 py-2 rounded-xl font-extrabold text-sm border-2 ${
+          active
+            ? 'bg-purple-600 text-white border-purple-700 shadow-[0_3px_0_#5B21B6]'
+            : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-100'
+        }`;
+      });
+
+      const box = document.getElementById('tableDetailBox');
+      const rows = Array.from({ length: 10 }, (_, i) => {
+        const m = i + 1;
+        return `
+          <div class="bg-white border-2 border-purple-100 rounded-xl p-3 text-center font-extrabold text-slate-800">
+            <span class="text-purple-600">${num} × ${m}</span> = <span class="text-emerald-600 text-lg">${num * m}</span>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl font-bold text-purple-900">Trik Perkalian ${num}</h3>
+          <span class="text-xs sm:text-sm font-bold text-purple-700 bg-white px-3 py-1.5 rounded-xl border border-purple-200">
+            ${tableTips[num]}
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">${rows}</div>
+      `;
+    }
+
+    // ==================== CONTOH SOAL ====================
+    const examples = [
+      {
+        tag: 'Penjumlahan Berulang',
+        soal: 'Ada 4 piring. Setiap piring berisi 5 kue. Berapa kalimat perkalian dan jumlah kue semuanya?',
+        langkah: 'Kelompok = 4 piring, Isi = 5 kue → 5 + 5 + 5 + 5 = 20 → 4 × 5 = 20 kue.'
+      },
+      {
+        tag: 'Tabel 9 & 4',
+        soal: 'Hitunglah hasil dari 9 × 4.',
+        langkah: '4 kelompok angka 9: 9 + 9 + 9 + 9 = 36. Jadi 9 × 4 = 36.'
+      },
+      {
+        tag: 'Soal Cerita',
+        soal: 'Budi menata 3 baris kursi. Setiap baris ada 10 kursi. Berapa banyak kursi seluruhnya?',
+        langkah: '3 baris × 10 kursi = 30 kursi.'
+      }
+    ];
+
+    function renderExamples() {
+      const container = document.getElementById('examplesContainer');
+      container.innerHTML = examples.map((ex, i) => `
+        <div class="toy-card p-5 border-amber-200 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full">Contoh ${i + 1}</span>
+            <span class="text-xs font-bold text-slate-500">${ex.tag}</span>
+          </div>
+          <p class="text-lg font-bold text-slate-800">${ex.soal}</p>
+          <button type="button" onclick="toggleExample(${i})" class="toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-2 rounded-xl border-2 border-amber-300 text-sm">
+            👀 Lihat Pembahasan
+          </button>
+          <div id="ex-ans-${i}" class="hidden p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-emerald-900 font-bold text-sm sm:text-base">
+            ${ex.langkah}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleExample(i) {
+      const el = document.getElementById(`ex-ans-${i}`);
+      el.classList.toggle('hidden');
+      playTone('correct');
+    }
+
+    // ==================== LATIHAN TERBIMBING ====================
+    const guidedQuestions = [
+      {
+        story: '1. Ibu membeli 2 kantong jeruk. Tiap kantong berisi 9 jeruk. Berapa jumlah jeruk?',
+        hint: 'Hitung 2 × 9 (atau 9 + 9).',
+        answer: 18
+      },
+      {
+        story: '2. Ada 5 vas bunga. Tiap vas berisi 3 tangkai mawar. Berapa tangkai mawar semua?',
+        hint: 'Loncat 3 sebanyak 5 kali: 3, 6, 9, 12, ...',
+        answer: 15
+      },
+      {
+        story: '3. Di rak ada 4 susun buku. Tiap susun ada 4 buku. Berapa jumlah buku?',
+        hint: '4 + 4 + 4 + 4 = ?',
+        answer: 16
+      },
+      {
+        story: '4. Rina menabung 10 rupiah setiap hari selama 6 hari. Berapa rupiah tabungannya?',
+        hint: '6 × 10 = tambahkan 0 di belakang 6.',
+        answer: 60
+      },
+      {
+        story: '5. Ada 3 kotak pensil. Tiap kotak berisi 5 pensil. Berapa pensil seluruhnya?',
+        hint: '5 + 5 + 5 = ?',
+        answer: 15
+      },
+      {
+        story: '6. Paman punya 9 kandang. Tiap kandang berisi 2 kelinci. Berapa ekor kelinci?',
+        hint: '9 × 2 sama dengan 2 × 9.',
+        answer: 18
+      }
+    ];
+
+    function renderGuided() {
+      const container = document.getElementById('guidedContainer');
+      container.innerHTML = guidedQuestions.map((g, i) => `
+        <div class="toy-card p-5 border-emerald-200 space-y-3">
+          <p class="text-base sm:text-lg font-extrabold text-slate-800">${g.story}</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input
+              id="gd-input-${i}"
+              type="number"
+              inputmode="numeric"
+              placeholder="Jawabanmu..."
+              class="w-36 px-4 py-2.5 rounded-xl border-2 border-slate-300 font-extrabold text-slate-800 focus:outline-none focus:border-emerald-500"
+            />
+            <button type="button" onclick="checkGuided(${i})" class="toy-btn bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-2.5 rounded-xl border-2 border-emerald-600 shadow-[0_3px_0_#047857]">
+              Periksa
+            </button>
+            <button type="button" onclick="toggleHint(${i})" class="toy-btn bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-4 py-2.5 rounded-xl border-2 border-sky-300 text-sm">
+              💡 Petunjuk
+            </button>
+          </div>
+          <p id="gd-hint-${i}" class="hidden text-xs sm:text-sm font-bold text-sky-800 bg-sky-50 px-3 py-2 rounded-xl border border-sky-200">
+            Petunjuk: ${g.hint}
+          </p>
+          <p id="gd-fb-${i}" class="hidden text-sm font-extrabold"></p>
+        </div>
+      `).join('');
+    }
+
+    function toggleHint(i) {
+      document.getElementById(`gd-hint-${i}`).classList.toggle('hidden');
+    }
+
+    function checkGuided(i) {
+      const input = document.getElementById(`gd-input-${i}`);
+      const fb = document.getElementById(`gd-fb-${i}`);
+      const val = Number(input.value);
+      fb.classList.remove('hidden');
+
+      if (!input.value.trim()) {
+        fb.className = 'text-sm font-extrabold text-amber-700';
+        fb.textContent = 'Isi angkanya dulu ya!';
+        return;
+      }
+
+      if (val === guidedQuestions[i].answer) {
+        playTone('correct');
+        input.className = 'w-36 px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-800';
+        fb.className = 'text-sm font-extrabold text-emerald-700';
+        fb.textContent = `Tepat sekali! Jawabannya ${guidedQuestions[i].answer}.`;
+        if (!guidedSolved.has(i)) {
+          guidedSolved.add(i);
+          updateStarCounter();
+          showToast('Keren! +1 bintang pintar ⭐');
+        }
+      } else {
+        playTone('wrong');
+        fb.className = 'text-sm font-extrabold text-rose-600';
+        fb.textContent = 'Belum tepat, klik 💡 Petunjuk lalu coba hitung lagi ya!';
+      }
+    }
+
+    function resetAllProgress() {
+      warmupSolved.clear();
+      guidedSolved.clear();
+      document.getElementById('completionCard').classList.add('hidden');
+      renderWarmup();
+      renderGuided();
+      updateStarCounter();
+      goToSection(0);
+      showToast('Progres direset. Semangat lagi!');
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWarmup();
+      updateVisualizer();
+      renderTables();
+      renderExamples();
+      renderGuided();
+      updateStarCounter();
+    });
+  </script>
+</body>
+</html>
