@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duel Perkalian 50 Soal (2 Siswa)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #FFF9EE;
+      color: #0F172A;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 12%, rgba(251, 191, 36, 0.18) 0%, transparent 28%),
+        radial-gradient(circle at 90% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 30%),
+        radial-gradient(circle at 75% 88%, rgba(52, 211, 153, 0.16) 0%, transparent 32%);
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .toy-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 1.5rem;
+      box-shadow: 0 7px 0 #CBD5E1;
+    }
+    .toy-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .nav-pill {
+      min-width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      font-size: 0.82rem;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+    .nav-pill.current {
+      outline: 3px solid #0284C7;
+      outline-offset: 1px;
+      transform: scale(1.06);
+    }
+    .nav-pill.correct-both {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+    .nav-pill.partial {
+      background: #FBBF24;
+      border-color: #D97706;
+      color: #0F172A;
+    }
+    .nav-pill.wrong-any {
+      background: #FB7185;
+      border-color: #E11D48;
+      color: #FFFFFF;
+    }
+    @keyframes popFb {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-fb {
+      animation: popFb 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 border-2 border-amber-500 flex items-center justify-center text-2xl shadow-[0_3px_0_#D97706]">
+          ⚔️
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
+            Duel Perkalian 50 Soal
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold text-emerald-700">
+            <span id="saveStatusDot">●</span>
+            <span id="saveTimeText">Autosave aktif</span>
+            <span class="text-slate-400">•</span>
+            <span id="progressSummary" class="text-slate-700">0/50 terisi</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode & Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="shareRoomBtn"
+          type="button"
+          onclick="openRoomModal()"
+          class="toy-btn px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-emerald-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#10B981]"
+        >
+          🔗 Ruang: <span id="roomCodeBadge">Lokal</span>
+        </button>
+        <button
+          id="modeToggleBtn"
+          type="button"
+          onclick="toggleDuelMode()"
+          class="toy-btn px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-950 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#F59E0B]"
+        >
+          Mode: Duel 2 Siswa
+        </button>
+        <button
+          type="button"
+          onclick="openResetModal()"
+          class="toy-btn px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 text-rose-900 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#F43F5E]"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+    <!-- Scoreboard Duel -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Player 1 -->
+      <div id="boxP1" class="toy-card p-4 border-sky-300 bg-gradient-to-br from-sky-50 to-white">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <span class="text-3xl">🦊</span>
+            <input
+              id="p1NameInput"
+              type="text"
+              maxlength="16"
+              value="Siswa 1"
+              onchange="updatePlayerNames()"
+              class="font-display font-bold text-lg sm:text-xl text-sky-950 bg-transparent border-b-2 border-transparent focus:border-sky-400 focus:outline-none w-full"
+              aria-label="Nama Siswa 1"
+            />
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-extrabold uppercase text-sky-700">Skor</div>
+            <div id="p1Score" class="text-2xl sm:text-3xl font-extrabold text-sky-600 font-display">0</div>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs font-extrabold">
+          <span id="p1StreakBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">🔥 Runtutan: 0</span>
+          <span id="p1AnsweredBadge" class="text-slate-600">Terjawab: 0/50</span>
+        </div>
+      </div>
+
+      <!-- Player 2 -->
+      <div id="boxP2" class="toy-card p-4 border-rose-300 bg-gradient-to-br from-rose-50 to-white">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <span class="text-3xl">🐼</span>
+            <input
+              id="p2NameInput"
+              type="text"
+              maxlength="16"
+              value="Siswa 2"
+              onchange="updatePlayerNames()"
+              class="font-display font-bold text-lg sm:text-xl text-rose-950 bg-transparent border-b-2 border-transparent focus:border-rose-400 focus:outline-none w-full"
+              aria-label="Nama Siswa 2"
+            />
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-extrabold uppercase text-rose-700">Skor</div>
+            <div id="p2Score" class="text-2xl sm:text-3xl font-extrabold text-rose-600 font-display">0</div>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs font-extrabold">
+          <span id="p2StreakBadge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🔥 Runtutan: 0</span>
+          <span id="p2AnsweredBadge" class="text-slate-600">Terjawab: 0/50</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Question Navigation System -->
+    <section class="toy-card p-4 border-slate-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-display font-bold text-slate-800 text-base">Navigasi 50 Soal</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Hijau: Benar</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Kuning: Sebagian</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Merah: Ada Salah</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="jumpFilter('all')" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-white">Semua</button>
+          <button type="button" onclick="jumpFilter('unanswered')" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Belum Diisi</button>
+          <button type="button" onclick="jumpFilter('wrong')" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800">Perlu Ulang</button>
+        </div>
+      </div>
+      <div id="navGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1"></div>
+    </section>
+
+    <!-- Active Question Card -->
+    <section class="toy-card p-5 sm:p-7 border-amber-300 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="qNumberBadge" class="px-3.5 py-1 rounded-full bg-amber-400 text-slate-900 font-extrabold text-sm">Soal 1 / 50</span>
+          <span id="qCategoryBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 font-extrabold text-xs">Penjumlahan Berulang</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="prevQuestion()" class="toy-btn px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-extrabold text-sm">← Prev</button>
+          <button type="button" onclick="nextQuestion()" class="toy-btn px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-extrabold text-sm">Next →</button>
+        </div>
+      </div>
+
+      <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-5 sm:p-6 text-center space-y-2">
+        <p id="qPrompt" class="text-2xl sm:text-4xl font-display font-bold text-slate-900 leading-snug"></p>
+        <p id="qHint" class="text-xs sm:text-sm font-bold text-amber-800"></p>
+      </div>
+
+      <!-- Duel Answer Panels -->
+      <div id="answerPanels" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Bottom Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-slate-100">
+        <button type="button" onclick="prevQuestion()" class="toy-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-extrabold text-sm">
+          ← Soal Sebelumnya
+        </button>
+        <button type="button" onclick="openSummaryModal()" class="toy-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-[0_4px_0_#047857]">
+          🏆 Lihat Hasil Akhir
+        </button>
+        <button type="button" onclick="nextQuestion()" class="toy-btn px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm shadow-[0_4px_0_#D97706]">
+          Soal Berikutnya →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900 text-white px-4 py-3 rounded-2xl border-2 border-amber-400 font-extrabold text-center text-sm shadow-2xl pop-fb"></div>
+
+  <!-- Room / Link Sync Modal -->
+  <div id="roomModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="toy-card max-w-md w-full p-6 space-y-4 pop-fb">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900">🔗 Main Bareng Lewat Link</h3>
+        <button type="button" onclick="closeRoomModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 font-extrabold text-sm">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm font-semibold text-slate-600">
+        Buat kode ruang atau salin link undangan agar Siswa 1 dan Siswa 2 bisa mengisi dari perangkat masing-masing.
+      </p>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">Kode Ruang</label>
+        <div class="flex gap-2">
+          <input id="roomInput" type="text" maxlength="12" placeholder="Contoh: KLS2A" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-extrabold uppercase text-slate-900 focus:outline-none focus:border-emerald-500" />
+          <button type="button" onclick="createNewRoom()" class="toy-btn px-3.5 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm">
+            Acak
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">Peranmu di Ruang Ini</label>
+        <div class="grid grid-cols-3 gap-2 text-xs font-extrabold">
+          <button type="button" id="role-both" onclick="setRole('both')" class="py-2 rounded-xl border-2 border-slate-800 bg-slate-800 text-white ring-4 ring-amber-300">2 Layar</button>
+          <button type="button" id="role-p1" onclick="setRole('p1')" class="py-2 rounded-xl border-2 border-blue-300 bg-blue-50 text-blue-900">🦊 Siswa 1</button>
+          <button type="button" id="role-p2" onclick="setRole('p2')" class="py-2 rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-900">🐼 Siswa 2</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-extrabold text-slate-700">Link Undangan</label>
+        <div class="flex gap-2">
+          <input id="roomLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border-2 border-slate-200 text-xs font-bold text-slate-700" />
+          <button type="button" onclick="copyRoomLink()" class="toy-btn px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">
+            Salin
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="disconnectRoom()" class="toy-btn flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-sm">
+          Mode Lokal
+        </button>
+        <button type="button" onclick="connectRoomFromInput()" class="toy-btn flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm shadow-[0_3px_0_#1D4ED8]">
+          Hubungkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="toy-card max-w-sm w-full p-6 text-center space-y-4 pop-fb">
+      <div class="text-4xl">🔄</div>
+      <h3 class="text-xl font-bold text-slate-900">Reset Semua Jawaban?</h3>
+      <p class="text-sm font-semibold text-slate-600">Skor dan 50 jawaban yang tersimpan akan dihapus.</p>
+      <div class="flex gap-3 justify-center">
+        <button type="button" onclick="closeResetModal()" class="toy-btn px-4 py-2.5 rounded-xl bg-slate-200 font-extrabold text-sm">Batal</button>
+        <button type="button" onclick="confirmReset()" class="toy-btn px-4 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-sm">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div id="summaryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="toy-card max-w-md w-full p-6 text-center space-y-4 pop-fb">
+      <div class="text-5xl">🏆</div>
+      <h3 id="winnerTitle" class="text-2xl font-bold text-slate-900">Hasil Duel</h3>
+      <div id="summaryStats" class="grid grid-cols-2 gap-3 text-sm font-extrabold"></div>
+      <button type="button" onclick="closeSummaryModal()" class="toy-btn w-full py-3 rounded-xl bg-amber-400 text-slate-900 font-extrabold">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Module (Firestore + Anonymous Auth with Local Fallback) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomUnsubscribe = null;
+    let activeRoomCode = null;
+    let myRole = 'both';
+    let isApplyingRemote = false;
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomParam = (urlParams.get('room') || '').trim().toUpperCase();
+        if (roomParam && currentUser) {
+          connectToRoom(roomParam);
+        }
+      } catch (e) {
+        // Fallback to local-only mode if cloud config is unavailable
+      }
+    }
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'duel_rooms', code);
+    }
+
+    window.pushRoomState = async function () {
+      if (!activeRoomCode || !db || !currentUser || isApplyingRemote) return;
+      try {
+        await setDoc(roomDocRef(activeRoomCode), {
+          p1Name: window.state.p1Name,
+          p2Name: window.state.p2Name,
+          p1Score: window.state.p1Score,
+          p2Score: window.state.p2Score,
+          p1Streak: window.state.p1Streak,
+          p2Streak: window.state.p2Streak,
+          answers: window.state.answers,
+          currentIndex: window.currentIndex,
+          duelMode: window.duelMode,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        window.showToast('Sinkronisasi tertunda, tersimpan lokal.');
+      }
+    };
+
+    function connectToRoom(code) {
+      const clean = (code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      if (!clean) {
+        window.showToast('Masukkan kode ruang dulu ya.');
+        return;
+      }
+      if (!db || !currentUser) {
+        activeRoomCode = clean;
+        updateRoomUI();
+        window.showToast('Kode ruang disiapkan (mode lokal aktif).');
+        return;
+      }
+
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+
+      activeRoomCode = clean;
+      updateRoomUI();
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', clean);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+
+      roomUnsubscribe = onSnapshot(
+        roomDocRef(clean),
+        (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            isApplyingRemote = true;
+            window.state.p1Name = d.p1Name || window.state.p1Name;
+            window.state.p2Name = d.p2Name || window.state.p2Name;
+            window.state.p1Score = Number(d.p1Score) || 0;
+            window.state.p2Score = Number(d.p2Score) || 0;
+            window.state.p1Streak = Number(d.p1Streak) || 0;
+            window.state.p2Streak = Number(d.p2Streak) || 0;
+            window.state.answers = d.answers && typeof d.answers === 'object' ? d.answers : {};
+            if (typeof d.currentIndex === 'number') {
+              window.currentIndex = Math.min(Math.max(d.currentIndex, 0), 49);
+            }
+            if (typeof d.duelMode === 'boolean') window.duelMode = d.duelMode;
+
+            document.getElementById('p1NameInput').value = window.state.p1Name;
+            document.getElementById('p2NameInput').value = window.state.p2Name;
+            window.saveToStorage(true);
+            window.renderAll();
+            applyRoleLock();
+            isApplyingRemote = false;
+          } else {
+            window.pushRoomState();
+          }
+        },
+        () => {
+          window.showToast('Gagal mendengar pembaruan ruang.');
+        }
+      );
+      window.showToast(`Terhubung ke ruang ${clean}!`);
+    }
+
+    function disconnectRoom() {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+      activeRoomCode = null;
+      myRole = 'both';
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('room');
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+      updateRoomUI();
+      applyRoleLock();
+      closeRoomModal();
+      window.showToast('Kembali ke mode lokal.');
+    }
+
+    function updateRoomUI() {
+      const badge = document.getElementById('roomCodeBadge');
+      if (badge) badge.textContent = activeRoomCode || 'Lokal';
+      const input = document.getElementById('roomInput');
+      if (input && activeRoomCode) input.value = activeRoomCode;
+      const linkInput = document.getElementById('roomLinkInput');
+      if (linkInput) {
+        const url = new URL(window.location.href);
+        if (activeRoomCode) url.searchParams.set('room', activeRoomCode);
+        else url.searchParams.delete('room');
+        linkInput.value = url.toString();
+      }
+    }
+
+    function applyRoleLock() {
+      const boxP1 = document.getElementById('boxP1');
+      const boxP2 = document.getElementById('boxP2');
+      if (!boxP1 || !boxP2) return;
+      boxP1.style.opacity = myRole === 'p2' ? '0.6' : '1';
+      boxP2.style.opacity = myRole === 'p1' ? '0.6' : '1';
+      document.querySelectorAll('[data-player-panel]').forEach(panel => {
+        const p = panel.getAttribute('data-player-panel');
+        const locked = (myRole === 'p1' && p === 'p2') || (myRole === 'p2' && p === 'p1');
+        panel.style.opacity = locked ? '0.55' : '1';
+        panel.querySelectorAll('button').forEach(btn => { btn.disabled = locked; });
+      });
+    }
+
+    window.openRoomModal = function () {
+      updateRoomUI();
+      document.getElementById('roomModal').classList.remove('hidden');
+    };
+    window.closeRoomModal = function () {
+      document.getElementById('roomModal').classList.add('hidden');
+    };
+    window.createNewRoom = function () {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('roomInput').value = code;
+      updateRoomUI();
+    };
+    window.connectRoomFromInput = function () {
+      connectToRoom(document.getElementById('roomInput').value);
+      closeRoomModal();
+    };
+    window.disconnectRoom = disconnectRoom;
+    window.setRole = function (role) {
+      myRole = role;
+      ['both', 'p1', 'p2'].forEach(r => {
+        const el = document.getElementById(`role-${r}`);
+        if (!el) return;
+        el.classList.toggle('ring-4', r === role);
+        el.classList.toggle('ring-amber-300', r === role);
+      });
+      applyRoleLock();
+    };
+    window.copyRoomLink = function () {
+      const input = document.getElementById('roomLinkInput');
+      if (!input) return;
+      input.select();
+      try {
+        document.execCommand('copy');
+        window.showToast('Link ruang disalin!');
+      } catch (e) {
+        window.showToast('Salin link secara manual dari kolom.');
+      }
+    };
+    window.applyRoleLock = applyRoleLock;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSync();
+      updateRoomUI();
+    });
+  </script>
+
+  <!-- Main Quiz Logic -->
+  <script>
+    const STORAGE_KEY = 'duel_perkalian_50_v1';
+    const TOTAL_QUESTIONS = 50;
+
+    // Generate 50 Grade 2 multiplication questions (repeated addition, tables 2,5,9,10,3,4, word problems)
+    const QUESTIONS = (() => {
+      const list = [];
+      const stories = [
+        { text: 'Ada 3 kotak pensil. Tiap kotak berisi 4 pensil. Berapa jumlah pensil?', a: 3, b: 4, hint: '3 × 4 = 4 + 4 + 4' },
+        { text: 'Ibu membeli 5 kantong apel. Tiap kantong ada 2 apel. Berapa apel semua?', a: 5, b: 2, hint: '5 × 2 = loncat 2 lima kali' },
+        { text: 'Di meja ada 4 piring. Tiap piring berisi 5 kue. Berapa kue seluruhnya?', a: 4, b: 5, hint: '4 × 5 = 20' },
+        { text: 'Budi menata 6 baris kursi. Tiap baris ada 10 kursi. Berapa kursi?', a: 6, b: 10, hint: '6 × 10 = 60' },
+        { text: 'Ada 2 vas bunga. Tiap vas berisi 9 mawar. Berapa mawar semua?', a: 2, b: 9, hint: '2 × 9 = 9 + 9' },
+        { text: 'Siti punya 3 rak buku. Tiap rak berisi 3 buku. Berapa buku?', a: 3, b: 3, hint: '3 × 3 = 9' },
+        { text: 'Paman punya 4 kandang ayam. Tiap kandang ada 3 ayam. Berapa ayam?', a: 4, b: 3, hint: '4 × 3 = 12' },
+        { text: 'Ada 7 stiker di tiap lembar. Jika ada 2 lembar, berapa stiker?', a: 2, b: 7, hint: '2 × 7 = 14' },
+        { text: 'Rina menabung 5 koin tiap hari selama 6 hari. Berapa koin?', a: 6, b: 5, hint: '6 × 5 = 30' },
+        { text: 'Ada 4 mobil. Tiap mobil punya 4 roda. Berapa roda semua?', a: 4, b: 4, hint: '4 × 4 = 16' },
+        { text: '3 anak masing-masing membawa 9 kelereng. Berapa kelereng?', a: 3, b: 9, hint: '3 × 9 = 27' },
+        { text: 'Ada 8 kantong permen. Tiap kantong berisi 10 permen. Berapa permen?', a: 8, b: 10, hint: '8 × 10 = 80' },
+        { text: '5 kelompok siswa masing-masing 4 orang. Berapa siswa?', a: 5, b: 4, hint: '5 × 4 = 20' },
+        { text: 'Ada 9 toples kue. Tiap toples berisi 2 kue. Berapa kue?', a: 9, b: 2, hint: '9 × 2 = 18' },
+        { text: '4 keranjang jeruk, tiap keranjang 9 jeruk. Berapa jeruk?', a: 4, b: 9, hint: '4 × 9 = 36' }
+      ];
+
+      const tables = [2, 5, 9, 10, 3, 4];
+      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+        if (i < 10) {
+          const base = tables[i % tables.length];
+          const count = (i % 5) + 2;
+          list.push({
+            id: i + 1,
+            category: 'Penjumlahan Berulang',
+            prompt: Array(count).fill(base).join(' + ') + ' = ...',
+            hint: `${count} kelompok angka ${base} → ${count} × ${base}`,
+            answer: count * base
+          });
+        } else if (i < 35) {
+          const a = tables[i % tables.length];
+          const b = ((i * 3) % 9) + 2;
+          list.push({
+            id: i + 1,
+            category: `Perkalian ${a}`,
+            prompt: `${a} × ${b} = ...`,
+            hint: `Hitung ${a} kelompok ${b} atau loncat ${a}.`,
+            answer: a * b
+          });
+        } else {
+          const s = stories[(i - 35) % stories.length];
+          list.push({
+            id: i + 1,
+            category: 'Soal Cerita',
+            prompt: s.text,
+            hint: s.hint,
+            answer: s.a * s.b
+          });
+        }
+      }
+      return list;
+    })();
+
+    window.state = {
+      p1Name: 'Siswa 1',
+      p2Name: 'Siswa 2',
+      p1Score: 0,
+      p2Score: 0,
+      p1Streak: 0,
+      p2Streak: 0,
+      answers: {}, // { [id]: { p1: { val, correct }, p2: { val, correct } } }
+      lastSaved: ''
+    };
+    window.currentIndex = 0;
+    window.duelMode = true;
+    let navFilter = 'all';
+
+    function makeOptions(answer) {
+      const set = new Set([answer]);
+      const offsets = [-10, -5, -4, -3, -2, 2, 3, 4, 5, 6, 9, 10];
+      let k = 0;
+      while (set.size < 4 && k < offsets.length * 2) {
+        const cand = answer + offsets[(answer + k) % offsets.length];
+        if (cand > 0 && cand <= 120) set.add(cand);
+        k++;
+      }
+      while (set.size < 4) set.add(answer + set.size * 2);
+      return Array.from(set).sort((a, b) => ((a * 7 + answer) % 11) - ((b * 7 + answer) % 11));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+    window.showToast = showToast;
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        window.state = { ...window.state, ...parsed };
+        if (typeof parsed.currentIndex === 'number') window.currentIndex = parsed.currentIndex;
+        if (typeof parsed.duelMode === 'boolean') window.duelMode = parsed.duelMode;
+        document.getElementById('p1NameInput').value = window.state.p1Name;
+        document.getElementById('p2NameInput').value = window.state.p2Name;
+      } catch (e) {}
+    }
+
+    function saveToStorage(fromRemote = false) {
+      try {
+        window.state.lastSaved = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...window.state,
+          currentIndex: window.currentIndex,
+          duelMode: window.duelMode
+        }));
+        document.getElementById('saveTimeText').textContent = `Tersimpan ${window.state.lastSaved}`;
+      } catch (e) {
+        document.getElementById('saveTimeText').textContent = 'Mode memori aktif';
+      }
+      if (!fromRemote && typeof window.pushRoomState === 'function') {
+        try { window.pushRoomState(); } catch (e) {}
+      }
+    }
+    window.saveToStorage = saveToStorage;
+
+    function recalculateScores() {
+      let p1Score = 0, p2Score = 0, p1Streak = 0, p2Streak = 0;
+      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+        const q = QUESTIONS[i];
+        const rec = window.state.answers[q.id];
+        if (rec?.p1) {
+          if (rec.p1.correct) { p1Score += 10; p1Streak += 1; }
+          else p1Streak = 0;
+        }
+        if (rec?.p2) {
+          if (rec.p2.correct) { p2Score += 10; p2Streak += 1; }
+          else p2Streak = 0;
+        }
+      }
+      window.state.p1Score = p1Score;
+      window.state.p2Score = p2Score;
+      window.state.p1Streak = p1Streak;
+      window.state.p2Streak = p2Streak;
+    }
+
+    function submitAnswer(playerKey, chosenVal) {
+      const q = QUESTIONS[window.currentIndex];
+      const isCorrect = Number(chosenVal) === q.answer;
+      if (!window.state.answers[q.id]) window.state.answers[q.id] = {};
+      window.state.answers[q.id][playerKey] = { val: Number(chosenVal), correct: isCorrect };
+
+      recalculateScores();
+      saveToStorage(false);
+      renderAll();
+
+      const pLabel = playerKey === 'p1' ? window.state.p1Name : window.state.p2Name;
+      showToast(isCorrect ? `✅ ${pLabel} BENAR! (+10)` : `❌ ${pLabel} kurang tepat (Jawaban: ${q.answer})`);
+    }
+    window.submitAnswer = submitAnswer;
+
+    function renderScoreboard() {
+      let p1Count = 0, p2Count = 0, anyCount = 0;
+      QUESTIONS.forEach(q => {
+        const rec = window.state.answers[q.id];
+        if (rec?.p1) p1Count++;
+        if (rec?.p2) p2Count++;
+        if (rec?.p1 || rec?.p2) anyCount++;
+      });
+      document.getElementById('p1Score').textContent = window.state.p1Score;
+      document.getElementById('p2Score').textContent = window.state.p2Score;
+      document.getElementById('p1StreakBadge').textContent = `🔥 Runtutan: ${window.state.p1Streak}`;
+      document.getElementById('p2StreakBadge').textContent = `🔥 Runtutan: ${window.state.p2Streak}`;
+      document.getElementById('p1AnsweredBadge').textContent = `Terjawab: ${p1Count}/50`;
+      document.getElementById('p2AnsweredBadge').textContent = `Terjawab: ${p2Count}/50`;
+      document.getElementById('progressSummary').textContent = `${anyCount}/50 terisi`;
+      document.getElementById('modeToggleBtn').textContent = window.duelMode ? 'Mode: Duel 2 Siswa' : 'Mode: 1 Panel';
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const rec = window.state.answers[q.id];
+        const p1Ok = rec?.p1?.correct;
+        const p2Ok = rec?.p2?.correct;
+        const hasP1 = rec?.p1 !== undefined;
+        const hasP2 = rec?.p2 !== undefined;
+
+        if (navFilter === 'unanswered' && (hasP1 || hasP2)) return;
+        if (navFilter === 'wrong' && !(hasP1 && !p1Ok) && !(hasP2 && !p2Ok)) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.id;
+        let cls = 'nav-pill';
+        if (idx === window.currentIndex) cls += ' current';
+        if (hasP1 && hasP2) {
+          if (p1Ok && p2Ok) cls += ' correct-both';
+          else if (!p1Ok && !p2Ok) cls += ' wrong-any';
+          else cls += ' partial';
+        } else if (hasP1 || hasP2) {
+          const ok = hasP1 ? p1Ok : p2Ok;
+          cls += ok ? ' correct-both' : ' wrong-any';
+        }
+        btn.className = cls;
+        btn.onclick = () => { window.currentIndex = idx; saveToStorage(false); renderAll(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[window.currentIndex];
+      const rec = window.state.answers[q.id] || {};
+      const opts = makeOptions(q.answer);
+
+      document.getElementById('qNumberBadge').textContent = `Soal ${q.id} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('qCategoryBadge').textContent = q.category;
+      document.getElementById('qPrompt').textContent = q.prompt;
+      document.getElementById('qHint').textContent = `💡 ${q.hint}`;
+
+      const players = window.duelMode
+        ? [
+            { key: 'p1', name: window.state.p1Name, emoji: '🦊', border: 'border-sky-300', bg: 'bg-sky-50/60', btn: 'bg-sky-600 hover:bg-sky-700 text-white' },
+            { key: 'p2', name: window.state.p2Name, emoji: '🐼', border: 'border-rose-300', bg: 'bg-rose-50/60', btn: 'bg-rose-600 hover:bg-rose-700 text-white' }
+          ]
+        : [
+            { key: 'p1', name: window.state.p1Name, emoji: '🦊', border: 'border-sky-300', bg: 'bg-sky-50/60', btn: 'bg-sky-600 hover:bg-sky-700 text-white' }
+          ];
+
+      const panels = document.getElementById('answerPanels');
+      panels.className = window.duelMode ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4';
+
+      panels.innerHTML = players.map(p => {
+        const chosen = rec[p.key];
+        const fbHtml = chosen
+          ? `<div class="pop-fb p-3 rounded-xl font-extrabold text-sm ${chosen.correct ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-400' : 'bg-rose-100 text-rose-900 border-2 border-rose-400'}">
+               ${chosen.correct ? `✅ Benar! Jawabanmu ${chosen.val}` : `❌ Salah! Kamu pilih ${chosen.val}, kunci: ${q.answer}`}
+             </div>`
+          : `<div class="p-3 rounded-xl bg-slate-100 text-slate-500 font-bold text-xs text-center">Pilih jawaban di bawah</div>`;
+
+        return `
+          <div data-player-panel="${p.key}" class="rounded-2xl border-2 ${p.border} ${p.bg} p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-lg text-slate-900">${p.emoji} ${p.name}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white border border-slate-200">${chosen ? (chosen.correct ? 'Benar' : 'Salah') : 'Menunggu'}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${opts.map(opt => {
+                const isSelected = chosen && chosen.val === opt;
+                const style = isSelected
+                  ? (chosen.correct ? 'bg-emerald-500 text-white border-emerald-700' : 'bg-rose-500 text-white border-rose-700')
+                  : 'bg-white hover:bg-amber-100 text-slate-900 border-slate-300';
+                return `
+                  <button type="button" onclick="submitAnswer('${p.key}', ${opt})" class="toy-btn py-3 rounded-xl border-2 font-display font-bold text-xl shadow-[0_3px_0_rgba(15,23,42,0.12)] ${style}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${fbHtml}
+          </div>
+        `;
+      }).join('');
+
+      if (typeof window.applyRoleLock === 'function') window.applyRoleLock();
+    }
+
+    function renderAll() {
+      renderScoreboard();
+      renderNavGrid();
+      renderQuestion();
+    }
+    window.renderAll = renderAll;
+
+    function prevQuestion() {
+      window.currentIndex = (window.currentIndex - 1 + TOTAL_QUESTIONS) % TOTAL_QUESTIONS;
+      saveToStorage(false);
+      renderAll();
+    }
+    function nextQuestion() {
+      window.currentIndex = (window.currentIndex + 1) % TOTAL_QUESTIONS;
+      saveToStorage(false);
+      renderAll();
+    }
+    function jumpFilter(f) {
+      navFilter = f;
+      renderNavGrid();
+    }
+    function toggleDuelMode() {
+      window.duelMode = !window.duelMode;
+      saveToStorage(false);
+      renderAll();
+    }
+    function updatePlayerNames() {
+      window.state.p1Name = document.getElementById('p1NameInput').value.trim() || 'Siswa 1';
+      window.state.p2Name = document.getElementById('p2NameInput').value.trim() || 'Siswa 2';
+      saveToStorage(false);
+      renderAll();
+    }
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmReset() {
+      window.state.answers = {};
+      window.state.p1Score = 0;
+      window.state.p2Score = 0;
+      window.state.p1Streak = 0;
+      window.state.p2Streak = 0;
+      window.currentIndex = 0;
+      saveToStorage(false);
+      closeResetModal();
+      renderAll();
+      showToast('Semua jawaban telah direset.');
+    }
+    function openSummaryModal() {
+      const w = window.state.p1Score === window.state.p2Score
+        ? '🤝 Seri! Keduanya Hebat!'
+        : (window.state.p1Score > window.state.p2Score ? `🏆 ${window.state.p1Name} Menang!` : `🏆 ${window.state.p2Name} Menang!`);
+      document.getElementById('winnerTitle').textContent = w;
+      document.getElementById('summaryStats').innerHTML = `
+        <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200">🦊 ${window.state.p1Name}<br><span class="text-2xl text-sky-700">${window.state.p1Score}</span></div>
+        <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-200">🐼 ${window.state.p2Name}<br><span class="text-2xl text-rose-700">${window.state.p2Score}</span></div>
+      `;
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+    function closeSummaryModal() { document.getElementById('summaryModal').classList.add('hidden'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      recalculateScores();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
