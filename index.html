@@ -106,6 +106,14 @@
           👑 Admin Ruang
         </span>
         <button
+          id="adminMonitorBtn"
+          type="button"
+          onclick="toggleAdminMonitor()"
+          class="toy-btn px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border-2 border-amber-400 font-extrabold text-xs sm:text-sm shadow-[0_3px_0_#D97706]"
+        >
+          📡 Pantau
+        </button>
+        <button
           id="shareRoomBtn"
           type="button"
           onclick="openRoomModal()"
@@ -191,6 +199,58 @@
           </span>
           <span id="p2StreakBadge" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🔥 Runtutan: 0</span>
           <span id="p2AnsweredBadge" class="text-slate-600">Terjawab: 0/50</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Live Monitor Panel -->
+    <section id="adminMonitorPanel" class="hidden toy-card p-5 border-amber-400 bg-gradient-to-br from-amber-50/90 via-white to-slate-50 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📡</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Panel Pantau Admin</h2>
+            <p class="text-xs font-bold text-slate-600">Pantau koneksi, progres, akurasi, dan kendalikan soal aktif ruang.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="syncAdminNow()" class="toy-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">
+            🔄 Paksa Sinkron
+          </button>
+          <button type="button" onclick="toggleAdminMonitor()" class="toy-btn px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-xs">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-extrabold">
+        <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="monP1Name" class="text-sky-950 text-sm">🦊 Siswa 1</span>
+            <span id="monP1Conn" class="text-slate-600">Lokal</span>
+          </div>
+          <div id="monP1Stats" class="text-slate-700">Terjawab: 0/50 • Benar: 0</div>
+          <div id="monP1Seen" class="text-[11px] text-slate-500">Terakhir aktif: -</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="monP2Name" class="text-rose-950 text-sm">🐼 Siswa 2</span>
+            <span id="monP2Conn" class="text-slate-600">Lokal</span>
+          </div>
+          <div id="monP2Stats" class="text-slate-700">Terjawab: 0/50 • Benar: 0</div>
+          <div id="monP2Seen" class="text-[11px] text-slate-500">Terakhir aktif: -</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-2">
+          <div class="text-amber-950 text-sm">🎯 Lompat Soal (Semua Layar)</div>
+          <div class="flex gap-2">
+            <input id="adminJumpInput" type="number" min="1" max="50" value="1" class="w-20 px-2.5 py-1.5 rounded-xl border-2 border-amber-300 bg-white font-extrabold text-slate-900" />
+            <button type="button" onclick="adminJumpQuestion()" class="toy-btn flex-1 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">
+              Kirim Soal
+            </button>
+          </div>
+          <div id="monActivityLog" class="text-[11px] text-amber-900 truncate">Aktivitas: Menunggu jawaban...</div>
         </div>
       </div>
     </section>
@@ -454,40 +514,8 @@
         else if (lastPresenceData.adminUid) hostNameEl.textContent = 'Guru / Pembuat Ruang';
         else hostNameEl.textContent = 'Menunggu Admin';
       }
-    }
-
-    async function initCloudSync() {
-      const firebaseConfig = readCloudConfig();
-      const ta = document.getElementById('cloudConfigInput');
-      if (ta && firebaseConfig && typeof __firebase_config === 'undefined') {
-        ta.value = JSON.stringify(firebaseConfig);
-      }
-      if (!firebaseConfig || !firebaseConfig.projectId) {
-        setCloudStatus('Status: Mode Lokal (belum ada konfigurasi GitHub)', false);
-        return;
-      }
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-        setCloudStatus('Status: Siap sinkron online', true);
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const roomParam = urlParams.get('room');
-        if (roomParam) {
-          connectToRoom(roomParam);
-        }
-      } catch (e) {
-        const errCode = e?.code || e?.message || 'error';
-        setCloudStatus(`Status: Gagal auth (${errCode})`, false);
-        window.showToast(`Gagal masuk awan: ${errCode}`);
+      if (typeof window.renderAdminMonitor === 'function') {
+        window.renderAdminMonitor(p1Online, p2Online);
       }
     }
 
@@ -707,6 +735,52 @@
       }
     };
     window.applyRoleLock = applyRoleLock;
+    window.syncAdminNow = function () {
+      sendPresenceHeartbeat(true);
+      if (typeof window.pushRoomState === 'function') window.pushRoomState();
+      window.showToast('Status & soal disinkronkan ke ruang.');
+    };
+
+    async function initCloudSync() {
+      const cfg = readCloudConfig();
+      const ta = document.getElementById('cloudConfigInput');
+      if (ta && cfg && !ta.value.trim()) {
+        try {
+          ta.value = JSON.stringify(cfg, null, 2);
+        } catch (e) {}
+      }
+
+      if (!cfg || !cfg.projectId) {
+        setCloudStatus('Status: Mode lokal (isi JSON untuk sinkron 2 HP)', false);
+        return;
+      }
+
+      try {
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        setCloudStatus('Status: Siap terhubung ke ruang', true);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomParam = urlParams.get('room');
+        if (roomParam) {
+          connectToRoom(roomParam);
+        }
+      } catch (err) {
+        const code = err?.code || err?.message || 'gagal';
+        setCloudStatus(`Status: Error (${code})`, false);
+        window.showToast(`Koneksi awan gagal: ${code}`);
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       initCloudSync();
@@ -990,36 +1064,125 @@
       renderScoreboard();
       renderNavGrid();
       renderQuestion();
+      if (typeof window.renderAdminMonitor === 'function') window.renderAdminMonitor();
     }
     window.renderAll = renderAll;
+
+    function formatLastSeen(ts) {
+      if (!ts) return 'Belum pernah aktif';
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 5) return 'Baru saja';
+      if (sec < 60) return `${sec} detik lalu`;
+      return `${Math.floor(sec / 60)} menit lalu`;
+    }
+
+    function toggleAdminMonitor() {
+      const panel = document.getElementById('adminMonitorPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      renderAdminMonitor();
+    }
+    window.toggleAdminMonitor = toggleAdminMonitor;
+
+    function adminJumpQuestion() {
+      const inp = document.getElementById('adminJumpInput');
+      const num = Math.min(Math.max(Number(inp?.value) || 1, 1), TOTAL_QUESTIONS);
+      window.currentIndex = num - 1;
+      saveToStorage(false);
+      renderAll();
+      showToast(`Soal aktif dipindah ke nomor ${num}.`);
+    }
+    window.adminJumpQuestion = adminJumpQuestion;
+
+    function renderAdminMonitor(p1OnlineOverride, p2OnlineOverride) {
+      const panel = document.getElementById('adminMonitorPanel');
+      if (!panel) return;
+
+      let p1Ans = 0, p1Ok = 0, p2Ans = 0, p2Ok = 0, latestLabel = 'Belum ada jawaban';
+      QUESTIONS.forEach(q => {
+        const rec = window.state.answers[q.id];
+        if (rec?.p1) {
+          p1Ans++;
+          if (rec.p1.correct) p1Ok++;
+          latestLabel = `${window.state.p1Name} jawab Soal ${q.id} (${rec.p1.correct ? 'Benar' : 'Salah'})`;
+        }
+        if (rec?.p2) {
+          p2Ans++;
+          if (rec.p2.correct) p2Ok++;
+          latestLabel = `${window.state.p2Name} jawab Soal ${q.id} (${rec.p2.correct ? 'Benar' : 'Salah'})`;
+        }
+      });
+
+      const roomBadge = document.getElementById('roomCodeBadge')?.textContent || 'Lokal';
+      const isRoom = roomBadge !== 'Lokal';
+      const p1Online = typeof p1OnlineOverride === 'boolean' ? p1OnlineOverride : isRoom;
+      const p2Online = typeof p2OnlineOverride === 'boolean' ? p2OnlineOverride : isRoom;
+
+      document.getElementById('monP1Name').textContent = `🦊 ${window.state.p1Name}`;
+      document.getElementById('monP2Name').textContent = `🐼 ${window.state.p2Name}`;
+      document.getElementById('monP1Conn').textContent = !isRoom ? 'Lokal' : (p1Online ? '🟢 Online' : '🟡 Offline');
+      document.getElementById('monP2Conn').textContent = !isRoom ? 'Lokal' : (p2Online ? '🟢 Online' : '🟡 Offline');
+      document.getElementById('monP1Stats').textContent = `Terjawab: ${p1Ans}/50 • Benar: ${p1Ok}`;
+      document.getElementById('monP2Stats').textContent = `Terjawab: ${p2Ans}/50 • Benar: ${p2Ok}`;
+      document.getElementById('monP1Seen').textContent = `Status: ${isRoom ? (p1Online ? 'Aktif di ruang' : 'Cek koneksi') : 'Mode lokal'}`;
+      document.getElementById('monP2Seen').textContent = `Status: ${isRoom ? (p2Online ? 'Aktif di ruang' : 'Cek koneksi') : 'Mode lokal'}`;
+      document.getElementById('monActivityLog').textContent = `Aktivitas: ${latestLabel}`;
+
+      const jumpInp = document.getElementById('adminJumpInput');
+      if (jumpInp && document.activeElement !== jumpInp) {
+        jumpInp.value = window.currentIndex + 1;
+      }
+    }
+    window.renderAdminMonitor = renderAdminMonitor;
+
+    function toggleDuelMode() {
+      window.duelMode = !window.duelMode;
+      saveToStorage(false);
+      renderAll();
+      showToast(window.duelMode ? 'Mode Duel 2 Siswa aktif.' : 'Mode 1 Panel aktif.');
+    }
+    window.toggleDuelMode = toggleDuelMode;
+
+    function updatePlayerNames() {
+      const p1Val = document.getElementById('p1NameInput')?.value.trim() || 'Siswa 1';
+      const p2Val = document.getElementById('p2NameInput')?.value.trim() || 'Siswa 2';
+      window.state.p1Name = p1Val;
+      window.state.p2Name = p2Val;
+      saveToStorage(false);
+      renderAll();
+    }
+    window.updatePlayerNames = updatePlayerNames;
 
     function prevQuestion() {
       window.currentIndex = (window.currentIndex - 1 + TOTAL_QUESTIONS) % TOTAL_QUESTIONS;
       saveToStorage(false);
       renderAll();
     }
+    window.prevQuestion = prevQuestion;
+
     function nextQuestion() {
       window.currentIndex = (window.currentIndex + 1) % TOTAL_QUESTIONS;
       saveToStorage(false);
       renderAll();
     }
-    function jumpFilter(f) {
-      navFilter = f;
+    window.nextQuestion = nextQuestion;
+
+    function jumpFilter(filter) {
+      navFilter = filter;
       renderNavGrid();
     }
-    function toggleDuelMode() {
-      window.duelMode = !window.duelMode;
-      saveToStorage(false);
-      renderAll();
+    window.jumpFilter = jumpFilter;
+
+    function openResetModal() {
+      document.getElementById('resetModal')?.classList.remove('hidden');
     }
-    function updatePlayerNames() {
-      window.state.p1Name = document.getElementById('p1NameInput').value.trim() || 'Siswa 1';
-      window.state.p2Name = document.getElementById('p2NameInput').value.trim() || 'Siswa 2';
-      saveToStorage(false);
-      renderAll();
+    window.openResetModal = openResetModal;
+
+    function closeResetModal() {
+      document.getElementById('resetModal')?.classList.add('hidden');
     }
-    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    window.closeResetModal = closeResetModal;
+
     function confirmReset() {
       window.state.answers = {};
       window.state.p1Score = 0;
@@ -1028,22 +1191,38 @@
       window.state.p2Streak = 0;
       window.currentIndex = 0;
       saveToStorage(false);
-      closeResetModal();
       renderAll();
-      showToast('Semua jawaban telah direset.');
+      closeResetModal();
+      showToast('Semua jawaban dan skor telah direset.');
     }
+    window.confirmReset = confirmReset;
+
     function openSummaryModal() {
-      const w = window.state.p1Score === window.state.p2Score
-        ? '🤝 Seri! Keduanya Hebat!'
-        : (window.state.p1Score > window.state.p2Score ? `🏆 ${window.state.p1Name} Menang!` : `🏆 ${window.state.p2Name} Menang!`);
-      document.getElementById('winnerTitle').textContent = w;
+      const s1 = window.state.p1Score;
+      const s2 = window.state.p2Score;
+      let winnerText = 'Seri! Keduanya Hebat!';
+      if (s1 > s2) winnerText = `🏆 ${window.state.p1Name} Menang!`;
+      else if (s2 > s1) winnerText = `🏆 ${window.state.p2Name} Menang!`;
+
+      document.getElementById('winnerTitle').textContent = winnerText;
       document.getElementById('summaryStats').innerHTML = `
-        <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200">🦊 ${window.state.p1Name}<br><span class="text-2xl text-sky-700">${window.state.p1Score}</span></div>
-        <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-200">🐼 ${window.state.p2Name}<br><span class="text-2xl text-rose-700">${window.state.p2Score}</span></div>
+        <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200 text-sky-900">
+          <div>🦊 ${window.state.p1Name}</div>
+          <div class="text-2xl font-display">${s1}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-200 text-rose-900">
+          <div>🐼 ${window.state.p2Name}</div>
+          <div class="text-2xl font-display">${s2}</div>
+        </div>
       `;
-      document.getElementById('summaryModal').classList.remove('hidden');
+      document.getElementById('summaryModal')?.classList.remove('hidden');
     }
-    function closeSummaryModal() { document.getElementById('summaryModal').classList.add('hidden'); }
+    window.openSummaryModal = openSummaryModal;
+
+    function closeSummaryModal() {
+      document.getElementById('summaryModal')?.classList.add('hidden');
+    }
+    window.closeSummaryModal = closeSummaryModal;
 
     window.addEventListener('DOMContentLoaded', () => {
       loadFromStorage();
